@@ -1,0 +1,244 @@
+{
+  "abi": [
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "recordId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "userId",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "emotion",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint8",
+          "name": "fusedConf",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "timestamp",
+          "type": "uint256"
+        }
+      ],
+      "name": "EmotionLogged",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "count",
+          "type": "uint256"
+        }
+      ],
+      "name": "getLatestRecords",
+      "outputs": [
+        {
+          "internalType": "uint256[]",
+          "name": "ids",
+          "type": "uint256[]"
+        },
+        {
+          "internalType": "string[]",
+          "name": "emotions",
+          "type": "string[]"
+        },
+        {
+          "internalType": "uint8[]",
+          "name": "confs",
+          "type": "uint8[]"
+        },
+        {
+          "internalType": "uint256[]",
+          "name": "timestamps",
+          "type": "uint256[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_id",
+          "type": "uint256"
+        }
+      ],
+      "name": "getRecord",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "userId",
+          "type": "address"
+        },
+        {
+          "internalType": "string",
+          "name": "emotion",
+          "type": "string"
+        },
+        {
+          "internalType": "uint8",
+          "name": "imageConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint8",
+          "name": "audioConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint8",
+          "name": "fusedConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint256",
+          "name": "timestamp",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "inputType",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getTotalRecords",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_userId",
+          "type": "address"
+        },
+        {
+          "internalType": "string",
+          "name": "_emotion",
+          "type": "string"
+        },
+        {
+          "internalType": "uint8",
+          "name": "_imageConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint8",
+          "name": "_audioConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint8",
+          "name": "_fusedConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "string",
+          "name": "_inputType",
+          "type": "string"
+        }
+      ],
+      "name": "logEmotion",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "recordCount",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "records",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "userId",
+          "type": "address"
+        },
+        {
+          "internalType": "string",
+          "name": "emotion",
+          "type": "string"
+        },
+        {
+          "internalType": "uint8",
+          "name": "imageConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint8",
+          "name": "audioConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint8",
+          "name": "fusedConf",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint256",
+          "name": "timestamp",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "inputType",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "address": "0x7e2a455788fb377723f4425FBCB77CE37A9d895D"
+}

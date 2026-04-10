@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blockchain Emotion Detection System</title>
+<style>
+  :root {
+    --bg:       #0f1117;
+    --surface:  #1a1d27;
+    --border:   #2a2d3e;
+    --accent:   #63cab7;
+    --accent2:  #7f77dd;
+    --text:     #e2e2e2;
+    --muted:    #8a8fa8;
+    --happy:    #63cab7;
+    --sad:      #378add;
+    --angry:    #e24b4a;
+    --fear:     #7f77dd;
+    --surprise: #ef9f27;
+    --disgust:  #639922;
+    --neutral:  #888780;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  header h1 { font-size: 18px; font-weight: 500; color: var(--accent); }
+  header span { font-size: 12px; color: var(--muted); border: 1px solid var(--border);
+                padding: 2px 10px; border-radius: 20px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    grid-template-rows: auto auto;
+    gap: 16px;
+    padding: 16px 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 14px;
+  }
+
+  /* Video feed */
+  .video-card { grid-column: 1; grid-row: 1; }
+  #video-feed {
+    width: 100%; border-radius: 8px;
+    border: 2px solid var(--border);
+    background: #000;
+    display: block;
+  }
+
+  /* Emotion result */
+  .result-card { grid-column: 2; grid-row: 1; }
+  #emotion-label {
+    font-size: 42px; font-weight: 600;
+    color: var(--accent); text-transform: uppercase;
+    text-align: center; margin: 12px 0 4px;
+  }
+  #confidence-val {
+    font-size: 16px; color: var(--muted);
+    text-align: center; margin-bottom: 20px;
+  }
+
+  .bar-row { margin-bottom: 8px; }
+  .bar-label { display: flex; justify-content: space-between;
+               font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .bar-track { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+  .bar-angry   { background: var(--angry); }
+  .bar-disgust { background: var(--disgust); }
+  .bar-fear    { background: var(--fear); }
+  .bar-happy   { background: var(--happy); }
+  .bar-neutral { background: var(--neutral); }
+  .bar-sad     { background: var(--sad); }
+  .bar-surprise{ background: var(--surprise); }
+
+  /* Controls */
+  .controls-card { grid-column: 1; grid-row: 2; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary   { background: var(--accent);  color: #0f1117; }
+  .btn-secondary { background: var(--accent2); color: #fff; }
+  .btn-outline   { background: transparent; border: 1px solid var(--border);
+                   color: var(--text); }
+  #audio-status { font-size: 12px; color: var(--muted); }
+
+  /* Blockchain log */
+  .chain-card { grid-column: 2; grid-row: 2; }
+  #chain-stats { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  #chain-log { max-height: 300px; overflow-y: auto; }
+  .chain-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .chain-row:last-child { border-bottom: none; }
+  .chain-id    { color: var(--muted); min-width: 28px; }
+  .chain-emo   { font-weight: 600; min-width: 70px; text-transform: capitalize; }
+  .chain-conf  { color: var(--muted); min-width: 40px; }
+  .chain-hash  { color: var(--accent2); font-family: monospace; font-size: 10px;
+                 overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chain-time  { color: var(--muted); font-size: 10px; margin-left: auto; }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-connected    { background: #63ca87; }
+  .dot-disconnected { background: var(--angry); }
+
+  #fused-result {
+    margin-top: 14px; padding: 10px 14px;
+    background: var(--bg); border-radius: 8px; border: 1px solid var(--border);
+    font-size: 13px; display: none;
+  }
+  #fused-result strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Emotion Detection System</h1>
+  <span>GA-Optimized · Blockchain Integrated</span>
+  <span style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+    <span class="dot" id="bc-dot"></span>
+    <span id="bc-status" style="font-size:12px; color:var(--muted);">Connecting...</span>
+  </span>
+</header>
+
+<div class="grid">
+
+  <!-- Live video -->
+  <div class="card video-card">
+    <div class="card-title">Live camera feed</div>
+    <img id="video-feed" src="/video_feed" alt="Live camera">
+  </div>
+
+  <!-- Result panel -->
+  <div class="card result-card">
+    <div class="card-title">Detection result</div>
+    <div id="emotion-label">—</div>
+    <div id="confidence-val">Waiting for face...</div>
+
+    <div id="bars">
+      {% for e in emotions %}
+      <div class="bar-row" id="bar-row-{{ e }}">
+        <div class="bar-label"><span>{{ e }}</span><span id="pct-{{ e }}">0%</span></div>
+        <div class="bar-track">
+          <div class="bar-fill bar-{{ e }}" id="bar-{{ e }}" style="width:0%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div id="fused-result"></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="card controls-card">
+    <div class="card-title" style="width:100%">Controls</div>
+    <button class="btn btn-primary" onclick="logCurrentFrame()">
+      Log to Blockchain (image)
+    </button>
+    <button class="btn btn-secondary" onclick="predictAudio()">
+      Record Audio + Fuse
+    </button>
+    <button class="btn btn-outline" onclick="refreshChain()">
+      Refresh log
+    </button>
+    <span id="audio-status"></span>
+  </div>
+
+  <!-- Blockchain log -->
+  <div class="card chain-card">
+    <div class="card-title">Blockchain audit log</div>
+    <div id="chain-stats">Loading...</div>
+    <div id="chain-log">
+      <div style="color:var(--muted); font-size:12px;">Waiting for records...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const EMOTIONS = {{ emotions | tojson }};
+const EMO_COLORS = {
+  angry:'#e24b4a', disgust:'#639922', fear:'#7f77dd',
+  happy:'#63cab7', neutral:'#888780', sad:'#378add', surprise:'#ef9f27'
+};
+
+// ── Poll current frame result every 800ms ──────────────────────────────────
+setInterval(async () => {
+  try {
+    const r = await fetch('/current_result').then(x => x.json());
+    if (r.emotion && r.emotion !== '—') {
+      document.getElementById('emotion-label').textContent = r.emotion.toUpperCase();
+      document.getElementById('emotion-label').style.color = EMO_COLORS[r.emotion] || '#63cab7';
+      document.getElementById('confidence-val').textContent =
+        `Image confidence: ${r.confidence.toFixed(1)}%`;
+      if (r.scores) updateBars(r.scores);
+    }
+  } catch(e) {}
+}, 800);
+
+function updateBars(scores) {
+  for (const e of EMOTIONS) {
+    const v = scores[e] || 0;
+    document.getElementById(`bar-${e}`).style.width = v + '%';
+    document.getElementById(`pct-${e}`).textContent = v.toFixed(1) + '%';
+  }
+}
+
+// ── Log current frame to blockchain ───────────────────────────────────────
+async function logCurrentFrame() {
+  const btn = event.target; btn.disabled = true; btn.textContent = 'Logging...';
+  try {
+    const r = await fetch('/log_current_frame', {method:'POST'}).then(x => x.json());
+    if (r.blockchain && r.blockchain.success) {
+      showToast(`Logged! Tx: ${r.blockchain.tx_hash.slice(0,18)}...`);
+      refreshChain();
+    } else {
+      showToast(r.error || 'Log failed');
+    }
+  } catch(e) { showToast('Error: ' + e.message); }
+  btn.disabled = false; btn.textContent = 'Log to Blockchain (image)';
+}
+
+// ── Record audio + fuse ────────────────────────────────────────────────────
+async function predictAudio() {
+  const status = document.getElementById('audio-status');
+  const btn = event.target; btn.disabled = true;
+  status.textContent = 'Recording 3s...';
+  try {
+    const r = await fetch('/predict_audio', {method:'POST'}).then(x => x.json());
+    if (r.error) { status.textContent = r.error; return; }
+
+    const fused = document.getElementById('fused-result');
+    fused.style.display = 'block';
+    fused.innerHTML = `
+      Audio: <strong>${r.audio_emotion}</strong> &nbsp;|&nbsp;
+      Fused: <strong style="color:${EMO_COLORS[r.fused_emotion]||'#63cab7'}">${r.fused_emotion.toUpperCase()}</strong>
+      <span style="color:var(--muted); font-size:11px"> ${r.fused_confidence.toFixed(1)}%</span>`;
+
+    if (r.all_scores) updateBars(r.all_scores);
+    status.textContent = 'Done.';
+    refreshChain();
+  } catch(e) { status.textContent = 'Error: ' + e.message; }
+  btn.disabled = false;
+}
+
+// ── Blockchain log ─────────────────────────────────────────────────────────
+async function refreshChain() {
+  try {
+    const [records, stats] = await Promise.all([
+      fetch('/blockchain/records?count=15').then(x => x.json()),
+      fetch('/blockchain/stats').then(x => x.json()),
+    ]);
+
+    // Status dot
+    document.getElementById('bc-dot').className =
+      'dot ' + (stats.total !== undefined ? 'dot-connected' : 'dot-disconnected');
+    document.getElementById('bc-status').textContent =
+      stats.total !== undefined ? `${stats.total} records on chain` : 'Not connected';
+    document.getElementById('chain-stats').textContent =
+      `Total records: ${stats.total || 0}`;
+
+    const logEl = document.getElementById('chain-log');
+    if (!records.length) {
+      logEl.innerHTML = '<div style="color:var(--muted);font-size:12px;">No records yet.</div>';
+      return;
+    }
+
+    logEl.innerHTML = records.map(r => `
+      <div class="chain-row">
+        <span class="chain-id">#${r.id}</span>
+        <span class="chain-dot dot" style="background:${EMO_COLORS[r.emotion]||'#888'}"></span>
+        <span class="chain-emo" style="color:${EMO_COLORS[r.emotion]||'var(--text)'}">${r.emotion}</span>
+        <span class="chain-conf">${r.confidence}%</span>
+        <span class="chain-time">${new Date(r.timestamp*1000).toLocaleTimeString()}</span>
+      </div>`).join('');
+  } catch(e) {
+    document.getElementById('bc-dot').className = 'dot dot-disconnected';
+    document.getElementById('bc-status').textContent = 'Ganache not running';
+  }
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position:'fixed', bottom:'24px', right:'24px',
+    background:'var(--surface)', border:'1px solid var(--border)',
+    color:'var(--text)', padding:'10px 18px', borderRadius:'8px',
+    fontSize:'13px', zIndex:999, boxShadow:'0 4px 12px #0005',
+  });
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// Auto-refresh blockchain log every 5 seconds
+setInterval(refreshChain, 5000);
+refreshChain();
+</script>
+</body>
+</html>
